@@ -53,6 +53,36 @@ class AvaliarAgenteTests(unittest.TestCase):
             self.assertEqual(1.0, resumo["cobertura_ast"])
             self.assertIn("| base | x | 1.0 | True | 3/3 |", av.tabela(Path(tmp)))
 
+    def test_retoma_caso_a_caso(self):
+        class Grafo:
+            def __init__(self, quebra=()):
+                self.quebra, self.chamadas = set(quebra), []
+
+            def invoke(self, entrada, config):
+                texto = entrada["mensagens"][0]["texto"]
+                self.chamadas.append(texto)
+                if texto in self.quebra:
+                    raise RuntimeError("EOF")
+                return {"conferencia": {"ok": True}}
+
+        casos = [{"id": i, "texto": i} for i in ("a", "b", "c")]
+        with tempfile.TemporaryDirectory() as tmp:
+            saida = Path(tmp)
+            av.avaliar(Grafo(quebra="b"), casos[:2], saida, rotulo="r", versao="v1")      # "sessão caiu" antes de c
+            with (saida / "r.casos.jsonl").open("a", encoding="utf-8") as f:
+                f.write('{"id": "c", "vers')                                               # linha cortada
+            segundo = Grafo()
+            self.assertEqual(3, av.avaliar(segundo, casos, saida, rotulo="r", versao="v1")["casos"])
+            self.assertEqual(["b", "c"], segundo.chamadas)                                 # b tinha erro; c faltava
+            terceiro = Grafo()
+            av.avaliar(terceiro, casos, saida, rotulo="r", versao="v1")
+            self.assertEqual([], terceiro.chamadas)
+            quarto = Grafo()
+            av.avaliar(quarto, casos, saida, rotulo="r", versao="v2")                      # código mudou: refaz tudo
+            self.assertEqual(["a", "b", "c"], quarto.chamadas)
+            self.assertIn("| r | 3 |", av.tabela(saida))
+        self.assertEqual(av.versao_do_codigo(), av.versao_do_codigo())
+
     def test_casos_do_repositorio_sao_coerentes(self):
         casos = json.loads(av.CASOS.read_text(encoding="utf-8"))["casos"]
         self.assertGreaterEqual(len(casos), 11)

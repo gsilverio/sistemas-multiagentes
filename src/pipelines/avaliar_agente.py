@@ -23,6 +23,10 @@ Validador → Explicador) sem pausar para perguntas, em cada caso de
   não deveria apontar);
 - tempo, tentativas do Gerador e passos do grafo.
 
+Cada caso é gravado em `<rotulo>.casos.jsonl` assim que termina. Se a sessão
+cair, o mesmo comando pula os casos já feitos com a mesma versão do código
+(`versao_do_codigo`); os que terminaram com erro são refeitos.
+
     python -m src.pipelines.avaliar_agente --rotulo ollama
     GOBR_MODELO_GERADOR=hf:Qwen/Qwen3-4B GOBR_GERADOR_ADAPTADOR=<dir> python -m src.pipelines.avaliar_agente --rotulo treinado
     python -m src.pipelines.avaliar_agente --comparar outputs/avaliacao_agente
@@ -31,6 +35,7 @@ Validador → Explicador) sem pausar para perguntas, em cada caso de
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import time
@@ -162,11 +167,44 @@ def resumir(resultados: list[dict[str, Any]]) -> dict[str, Any]:
     return resumo
 
 
-def avaliar(grafo: Any, casos: list[dict[str, Any]], saida: Path, *, rotulo: str) -> dict[str, Any]:
+def versao_do_codigo(arquivo_casos: Path = CASOS) -> str:
+    """Hash do código do agente e dos casos: resultados de versões diferentes não se misturam."""
+    h = hashlib.sha256()
+    for arquivo in [*sorted((RAIZ / "src").rglob("*.py")), arquivo_casos]:
+        h.update(arquivo.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:12]
+
+
+def _casos_feitos(arquivo: Path, versao: str) -> dict[str, dict[str, Any]]:
+    feitos: dict[str, dict[str, Any]] = {}
+    if arquivo.exists():
+        for linha in arquivo.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(linha)
+            except ValueError:  # linha cortada pela queda da sessão
+                continue
+            if r.get("versao") == versao and not r.get("erro"):
+                feitos[r["id"]] = r
+    return feitos
+
+
+def avaliar(grafo: Any, casos: list[dict[str, Any]], saida: Path, *, rotulo: str,
+            versao: str | None = None) -> dict[str, Any]:
+    """`versao`: com ela, grava caso a caso e retoma os já feitos nessa versão."""
     saida.mkdir(parents=True, exist_ok=True)
+    parcial = saida / f"{rotulo}.casos.jsonl"
+    feitos = _casos_feitos(parcial, versao) if versao else {}
     resultados = []
     for caso in casos:
-        r = avaliar_caso(grafo, caso)
+        if caso["id"] in feitos:
+            r = feitos[caso["id"]]
+            print(f"[{rotulo}] {caso['id']}: já feito nesta versão", flush=True)
+        else:
+            r = avaliar_caso(grafo, caso)
+            if versao:
+                r["versao"] = versao
+                with parcial.open("a", encoding="utf-8") as destino:
+                    destino.write("\n" + json.dumps(r, ensure_ascii=False) + "\n")
         resultados.append(r)
         metricas = "  ".join(f"{m}={r[m]}" for m in METRICAS if m in r)
         print(f"[{rotulo}] {caso['id']}: {metricas}  ({r['segundos']}s)", flush=True)
@@ -205,6 +243,7 @@ def main() -> None:
     args.add_argument("--casos", type=Path, default=CASOS)
     args.add_argument("--somente", help="ids separados por vírgula")
     args.add_argument("--saida", type=Path, default=RAIZ / "outputs" / "avaliacao_agente")
+    args.add_argument("--refazer", action="store_true", help="não aproveita os casos já feitos")
     args.add_argument("--orquestrador-sem-llm", action="store_true")
     args.add_argument("--comparar", type=Path, help="só imprime a tabela das execuções salvas neste diretório")
     a = args.parse_args()
@@ -223,11 +262,15 @@ def main() -> None:
     if a.somente:
         ids = set(a.somente.split(","))
         casos = [c for c in casos if c["id"] in ids]
-    if modelo_para("gerador").startswith("hf:"):
+    versao = versao_do_codigo(a.casos)
+    if a.refazer:
+        (a.saida / f"{a.rotulo}.casos.jsonl").unlink(missing_ok=True)
+    feitos = _casos_feitos(a.saida / f"{a.rotulo}.casos.jsonl", versao)
+    if modelo_para("gerador").startswith("hf:") and any(c["id"] not in feitos for c in casos):
         create_llm_para("gerador")  # na GPU antes do Ollama, que se ajusta ao espaço que sobrar
     agentes = Agentes.padrao(orquestrador_com_llm=not a.orquestrador_sem_llm, interativo=False)
     grafo = construir_grafo(agentes, checkpointer=InMemorySaver())
-    print(json.dumps(avaliar(grafo, casos, a.saida, rotulo=a.rotulo), ensure_ascii=False, indent=2))
+    print(json.dumps(avaliar(grafo, casos, a.saida, rotulo=a.rotulo, versao=versao), ensure_ascii=False, indent=2))
     print(tabela(a.saida))
 
 
