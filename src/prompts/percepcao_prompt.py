@@ -47,7 +47,13 @@ Regras:
    vendedores externos/de campo; "todos" se não estiver claro.
 9. Se houver "Respostas do usuário às perguntas", APLIQUE-AS: elas completam ou corrigem a
    descrição. Ex.: "os demais clientes: não agendar" → um segmento com "fallback": true e
-   "nao_agendar": true; "ativos a cada 7 dias" → muda a frequência desse grupo."""
+   "nao_agendar": true; "ativos a cada 7 dias" → muda a frequência desse grupo.
+10. Quando houver várias mensagens ("Mensagem 1 de N", ...), elas estão em ordem e a MAIS RECENTE
+   prevalece sobre as anteriores:
+   - se ela ajusta algo (muda uma frequência ou um prazo, acrescenta ou tira um grupo), aplique só
+     esse ajuste e mantenha o resto das mensagens anteriores;
+   - se ela descreve um conjunto completo de regras (outra tabela, outro cliente, todos os grupos
+     de novo), use SOMENTE as regras dela e descarte os grupos, prazos e frequências das anteriores."""
 
 CORRECAO = """A resposta anterior não é um JSON válido para o formato pedido. Erro:
 {erro}
@@ -61,9 +67,20 @@ COMPLETAR = """O JSON deixou de fora informações que estão na descrição:
 Responda de novo SOMENTE com o objeto JSON completo, com essas informações nos grupos certos. Não mude o resto."""
 
 
+def juntar_mensagens(textos: list[str]) -> str:
+    """Junta as mensagens da conversa marcando a ordem, para a mais recente prevalecer (regra 10)."""
+    textos = [t.strip() for t in textos if t.strip()]
+    if len(textos) <= 1:
+        return textos[0] if textos else ""
+    n = len(textos)
+    return "\n\n".join(
+        f"### Mensagem {i} de {n}" + (" (a mais recente: prevalece sobre as anteriores)" if i == n else "")
+        + f"\n{texto}" for i, texto in enumerate(textos, start=1))
+
+
 def conteudo_usuario(textos: list[str], imagens: list[str]) -> list[dict] | str:
     """Mensagem do usuário no formato do LangChain (texto + imagens em base64)."""
-    texto = "\n\n".join(t for t in textos if t.strip()) or "Extraia as regras da imagem."
+    texto = juntar_mensagens(textos) or "Extraia as regras da imagem."
     if not imagens:
         return texto
     partes: list[dict] = [{"type": "text", "text": texto}]

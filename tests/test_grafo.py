@@ -535,7 +535,22 @@ class GrafoTests(unittest.TestCase):
         segunda = grafo.invoke(entrada("mude o risco de inatividade para 10 dias"), config)
         self.assertIn("frequencia de 10 dias", segunda["gobr"])
         self.assertEqual(1, segunda["tentativas"])
-        self.assertEqual(2, len(percepcao.chamadas[1][1][1].split("\n\n")))  # as duas mensagens
+        pedido = percepcao.chamadas[1][1][1]                                  # as duas mensagens, em ordem
+        self.assertIn("### Mensagem 1 de 2\ntabela da Maxlub", pedido)
+        self.assertIn("### Mensagem 2 de 2 (a mais recente: prevalece sobre as anteriores)\n"
+                      "mude o risco de inatividade para 10 dias", pedido)
+        self.assertLess(pedido.index("Mensagem 1 de 2"), pedido.index("Mensagem 2 de 2"))
+
+    def test_regras_novas_na_mesma_conversa_substituem_as_anteriores(self):
+        v1 = dict(SPEC, cliente="V1 Vidros")
+        percepcao = LLMRoteiro(json.dumps(SPEC), json.dumps(v1))
+        ag = agentes(percepcao, LLMRoteiro(*[gerador_correto] * 6))
+        grafo, config, _ = rodar(ag)
+        grafo.invoke(entrada("Televendas da V1 Vidros: ativos até 30 dias a cada 14 dias"), config)
+        sistema, pedido = percepcao.chamadas[1][0][1], percepcao.chamadas[1][1][1]
+        self.assertIn("a MAIS RECENTE\n   prevalece", sistema)
+        self.assertIn("use SOMENTE as regras dela", sistema)
+        self.assertIn("(a mais recente: prevalece sobre as anteriores)\nTelevendas da V1 Vidros", pedido)
 
 
 class StudioTests(unittest.TestCase):
