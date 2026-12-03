@@ -1,0 +1,457 @@
+{
+  "resumo": {
+    "casos": 11,
+    "acerto": 0.69,
+    "valido": 0.909,
+    "cobertura_ast": 0.477,
+    "cobertura_acao": 0.926,
+    "achados_ok": 0.875,
+    "segundos_medio": 104.3
+  },
+  "casos": [
+    {
+      "id": "maxlub",
+      "segundos": 346.1,
+      "valido": false,
+      "tentativas": 3,
+      "passos": 11,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 8,
+      "achados": [
+        "sem_fallback",
+        "fora_do_gobr",
+        "sugestao_receita"
+      ],
+      "perguntas": [
+        "alem_da_faixa:dias_sem_compra"
+      ],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"Não agendar inadimplentes\":\n    do time(\"televendas\")\n    quando inadimplentes\n    nao agendar\n\nparametros \"Não agendar clientes em rota\":\n    do time(\"televendas\")\n    quando sem venda\n    nao agendar\n\nparametros \"Clientes Ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao global entre 0 dias e 60 dias\n    e fora da recencia de positivacao na semana\n    frequencia de 14 dias\n\nparametros \"Risco de Inatividade\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 90 dias\n    e fora da recencia de positivacao em 60 dias\n    frequencia de 7 dias\n    e fora da recencia de positivacao na semana\n\nparametros \"Inativos (90 dias)\":\n    do time(\"televendas\")\n    quando recencia de positivacao global em 120 dias\n    e fora da recencia de positivacao global entre 90 dias e 120 dias\n    frequencia de 14 dias\n    sem rota na semana\n\nparametros \"Inativos (120 dias)\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 150 dias\n    e fora da recencia de positivacao global entre 120 dias e 150 dias\n    frequencia de 21 dias\n    fora da rota da semana\n\nparametros \"Inativos (150 dias)\":\n    do time(\"televendas\")\n    quando recencia de positivacao global em 180 dias\n    e fora da recencia de positivacao global em 150 dias\n    frequencia de 28 dias\n    e fora da rota na semana\n\nparametros \"Prospects\":\n    do time(\"televendas\")\n    quando no ciclo de vida prospect com a empresa\n    e fora da recencia de positivacao na semana\n    frequencia de 14 dias\n",
+      "acerto": 0.417,
+      "clientes_simulados": 42,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 75 dias",
+          "esperado": "a cada 7 dias",
+          "gerado": "a cada 14 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 105 dias",
+          "esperado": "a cada 14 dias",
+          "gerado": "a cada 21 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 135 dias",
+          "esperado": "a cada 21 dias",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 165 dias",
+          "esperado": "a cada 28 dias",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "nunca comprou",
+          "esperado": "a cada 14 dias",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 30 dias, data da rota na semana",
+          "esperado": "não agendar",
+          "gerado": "a cada 14 dias",
+          "peso": 0.143
+        },
+        {
+          "cliente": "última compra há 75 dias, data da rota na semana",
+          "esperado": "não agendar",
+          "gerado": "a cada 14 dias",
+          "peso": 0.143
+        },
+        {
+          "cliente": "última compra há 105 dias, data da rota na semana",
+          "esperado": "não agendar",
+          "gerado": "a cada 21 dias",
+          "peso": 0.143
+        }
+      ],
+      "blocos_gerados": 8,
+      "blocos_esperados": 10,
+      "cobertura_ast": 0.1,
+      "cobertura_acao": 0.8,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "infinitto",
+      "segundos": 66.8,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 4,
+      "achados": [
+        "sugestao_inadimpl",
+        "sugestao_receita"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"Ativo\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 60 dias\n    frequencia de 14 dias\n\nparametros \"Risco de inatividade\":\n    do time(\"televendas\")\n    quando recencia de positivacao entre 60 dias e 90 dias\n    frequencia de 7 dias\n\nparametros \"Inativo\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao em 90 dias\n    frequencia de 28 dias\n\nparametros \"Prospect\":\n    do time(\"televendas\")\n    quando no ciclo de vida prospect com a empresa\n    frequencia de 7 dias\n",
+      "acerto": 0.8,
+      "clientes_simulados": 8,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 30 dias, status na receita federal definido como baixada",
+          "esperado": "não agendar",
+          "gerado": "a cada 14 dias",
+          "peso": 0.25
+        },
+        {
+          "cliente": "última compra há 75 dias, status na receita federal definido como baixada",
+          "esperado": "não agendar",
+          "gerado": "a cada 7 dias",
+          "peso": 0.25
+        },
+        {
+          "cliente": "última compra há 120 dias, status na receita federal definido como baixada",
+          "esperado": "não agendar",
+          "gerado": "a cada 28 dias",
+          "peso": 0.25
+        },
+        {
+          "cliente": "nunca comprou, status na receita federal definido como baixada",
+          "esperado": "não agendar",
+          "gerado": "a cada 7 dias",
+          "peso": 0.25
+        }
+      ],
+      "blocos_gerados": 4,
+      "blocos_esperados": 5,
+      "cobertura_ast": 0.2,
+      "cobertura_acao": 0.6
+    },
+    {
+      "id": "v1vidros",
+      "segundos": 82.0,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 5,
+      "achados": [
+        "sugestao_inadimpl"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"clientes baixados na Receita Federal\":\n    do time(\"televendas\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"clientes ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 30 dias\n    frequencia de 14 dias\n\nparametros \"risco de inatividade\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 45 dias\n    e fora da recencia de positivacao em 30 dias\n    frequencia de 7 dias\n\nparametros \"inativos\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao em 45 dias\n    frequencia de 14 dias\n\nparametros \"prospects\":\n    do time(\"televendas\")\n    quando no ciclo de vida prospect com a empresa\n    frequencia de 7 dias\n",
+      "acerto": 1.0,
+      "clientes_simulados": 8,
+      "erros_comportamento": [],
+      "blocos_gerados": 5,
+      "blocos_esperados": 5,
+      "cobertura_ast": 1.0,
+      "cobertura_acao": 1.0
+    },
+    {
+      "id": "televendas_completo",
+      "segundos": 104.8,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 7,
+      "achados": [],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"inadimplentes\":\n    do time(\"televendas\")\n    quando inadimplentes\n    nao agendar\n\nparametros \"baixados na Receita Federal\":\n    do time(\"televendas\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 45 dias\n    frequencia de 15 dias\n\nparametros \"em risco\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 45 dias e 90 dias\n    frequencia de 7 dias\n\nparametros \"inativos\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 90 dias e 120 dias\n    frequencia de 14 dias\n\nparametros \"perdidos\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao global em 120 dias\n    frequencia de 30 dias\n\nparametros \"prospects\":\n    do time(\"televendas\")\n    quando sem venda ou prospects\n    frequencia de 21 dias\n",
+      "acerto": 0.571,
+      "clientes_simulados": 15,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 67 dias",
+          "esperado": "a cada 7 dias",
+          "gerado": "a cada 14 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 105 dias",
+          "esperado": "a cada 14 dias",
+          "gerado": "a cada 7 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 150 dias",
+          "esperado": "a cada 30 dias",
+          "gerado": "a cada 7 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 7,
+      "blocos_esperados": 7,
+      "cobertura_ast": 0.429,
+      "cobertura_acao": 1.0,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "campo_preferencia",
+      "segundos": 81.1,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 5,
+      "achados": [],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"campo\":\n    vendedores todosdecampo ativados\n\nparametros \"Não agendar clientes baixados na Receita Federal\":\n    do time(\"campo\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"Não agendar clientes inadimplentes\":\n    do time(\"campo\")\n    quando inadimplentes\n    nao agendar\n\nparametros \"Clientes ativos\":\n    do time(\"campo\")\n    quando recencia de positivacao em 30 dias\n    ou fora da recencia de positivacao em 30 dias\n    frequencia de 21 dias\n\nparametros \"Clientes em queda\":\n    do time(\"campo\")\n    quando fora da recencia de positivacao entre 30 dias e 60 dias\n    frequencia de 14 dias\n\nparametros \"Clientes inativos\":\n    do time(\"campo\")\n    quando inatividade de 60 dias\n    frequencia de 30 dias\n",
+      "acerto": 0.5,
+      "clientes_simulados": 12,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 15 dias",
+          "esperado": "a cada 21 dias + preferencia  segunda,terca",
+          "gerado": "a cada 21 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 45 dias",
+          "esperado": "a cada 14 dias",
+          "gerado": "a cada 21 dias",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 90 dias",
+          "esperado": "a cada 30 dias",
+          "gerado": "a cada 21 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 5,
+      "blocos_esperados": 5,
+      "cobertura_ast": 0.4,
+      "cobertura_acao": 1.0
+    },
+    {
+      "id": "tabela_distribuidora",
+      "segundos": 76.7,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 5,
+      "achados": [
+        "sugestao_receita"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"Bloqueio\":\n    do time(\"televendas\")\n    quando inadimplentes\n    nao agendar\n\nparametros \"Ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 45 dias\n    frequencia de 21 dias\n\nparametros \"Risco\":\n    do time(\"televendas\")\n    quando recencia de positivacao entre 45 dias e 75 dias\n    frequencia de 10 dias\n\nparametros \"Inativos\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao em 75 dias\n    frequencia de 30 dias\n\nparametros \"Prospects\":\n    do time(\"televendas\")\n    quando sem venda ou prospects\n    frequencia de 15 dias\n",
+      "acerto": 1.0,
+      "clientes_simulados": 8,
+      "erros_comportamento": [],
+      "blocos_gerados": 5,
+      "blocos_esperados": 5,
+      "cobertura_ast": 0.6,
+      "cobertura_acao": 1.0,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "campo_dias_uteis",
+      "segundos": 77.0,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 5,
+      "achados": [
+        "sugestao_inadimpl"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"campo\":\n    vendedores todosdecampo ativados\n\nparametros \"Não visitar clientes baixados na Receita Federal\":\n    do time(\"campo\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"Clientes que nunca compraram\":\n    do time(\"campo\")\n    quando sem venda\n    nao agendar\n\nparametros \"Clientes ativos\":\n    do time(\"campo\")\n    quando recencia de positivacao em 60 dias\n    frequencia de 14 dias\n\nparametros \"Clientes em risco\":\n    do time(\"campo\")\n    quando recencia de positivacao entre 60 dias e 120 dias\n    frequencia de 7 dias\n\nparametros \"Clientes inativos\":\n    do time(\"campo\")\n    quando inatividade global de 120 dias\n    frequencia de 30 dias\n",
+      "acerto": 0.8,
+      "clientes_simulados": 8,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 30 dias",
+          "esperado": "a cada 14 dias + preferencia  uteis",
+          "gerado": "a cada 14 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 5,
+      "blocos_esperados": 5,
+      "cobertura_ast": 0.2,
+      "cobertura_acao": 1.0,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "frequencias_por_extenso",
+      "segundos": 90.1,
+      "valido": true,
+      "tentativas": 2,
+      "passos": 9,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 5,
+      "achados": [
+        "sugestao_inadimpl"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"clientes baixados na Receita Federal\":\n    do time(\"televendas\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"compraram nos últimos 20 dias\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 20 dias\n    frequencia de 15 dias\n\nparametros \"entre 20 e 40 dias sem comprar\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 20 dias e 40 dias\n    frequencia de 7 dias\n\nparametros \"há mais de 40 dias sem comprar\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao em 40 dias\n    frequencia de 3 dias\n\nparametros \"prospects\":\n    do time(\"televendas\")\n    quando prospects da empresa\n    frequencia de 30 dias\n",
+      "acerto": 0.6,
+      "clientes_simulados": 8,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 30 dias",
+          "esperado": "a cada 7 dias",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 70 dias",
+          "esperado": "a cada 3 dias",
+          "gerado": "a cada 7 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 5,
+      "blocos_esperados": 5,
+      "cobertura_ast": 0.6,
+      "cobertura_acao": 1.0,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "preferencia_e_demais",
+      "segundos": 49.0,
+      "valido": true,
+      "tentativas": 1,
+      "passos": 7,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 3,
+      "achados": [
+        "sugestao_inadimpl",
+        "sugestao_receita"
+      ],
+      "perguntas": [],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"Ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 30 dias\n    frequencia de 14 dias\n\nparametros \"Esfriando\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 30 dias e 90 dias\n    frequencia de 7 dias\n\nparametros \"Os demais clientes\":\n    do time(\"televendas\")\n    nao agendar\n",
+      "acerto": 0.5,
+      "clientes_simulados": 4,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 60 dias",
+          "esperado": "a cada 7 dias + preferencia  sexta",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 120 dias",
+          "esperado": "não agendar",
+          "gerado": "a cada 7 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 3,
+      "blocos_esperados": 3,
+      "cobertura_ast": 0.667,
+      "cobertura_acao": 1.0,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    },
+    {
+      "id": "faixas_com_entre",
+      "segundos": 117.3,
+      "valido": true,
+      "tentativas": 2,
+      "passos": 9,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 7,
+      "achados": [
+        "buraco_faixa",
+        "buraco_faixa",
+        "sem_fallback"
+      ],
+      "perguntas": [
+        "alem_da_faixa:dias_sem_compra"
+      ],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"inadimplentes\":\n    do time(\"televendas\")\n    quando inadimplentes\n    nao agendar\n\nparametros \"baixados na Receita Federal\":\n    do time(\"televendas\")\n    quando status na receita federal definido como baixada\n    nao agendar\n\nparametros \"acima de 180 dias sem comprar\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao em 181 dias\n    nao agendar\n\nparametros \"compra nos últimos 30 dias\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 30 dias\n    frequencia de 30 dias\n\nparametros \"compra entre 31 e 60 dias\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 31 dias e 60 dias\n    frequencia de 15 dias\n\nparametros \"compra entre 61 e 180 dias\":\n    do time(\"televendas\")\n    quando recencia de positivacao entre 61 dias e 180 dias\n    frequencia de 7 dias\n\nparametros \"prospects\":\n    do time(\"televendas\")\n    quando prospect\n    frequencia de 10 dias\n",
+      "acerto": 0.714,
+      "clientes_simulados": 15,
+      "erros_comportamento": [
+        {
+          "cliente": "última compra há 45 dias",
+          "esperado": "a cada 15 dias",
+          "gerado": "não agendar",
+          "peso": 1.0
+        },
+        {
+          "cliente": "última compra há 120 dias",
+          "esperado": "a cada 7 dias",
+          "gerado": "a cada 15 dias",
+          "peso": 1.0
+        }
+      ],
+      "blocos_gerados": 7,
+      "blocos_esperados": 7,
+      "cobertura_ast": 0.571,
+      "cobertura_acao": 0.857,
+      "achados_ok": 0.0,
+      "achados_faltando": [],
+      "achados_indevidos": [
+        "buraco_faixa",
+        "sem_fallback"
+      ]
+    },
+    {
+      "id": "modelagem_com_falhas",
+      "segundos": 56.5,
+      "valido": true,
+      "tentativas": 2,
+      "passos": 9,
+      "decisoes_llm": 0,
+      "guardrails": 0,
+      "segmentos": 3,
+      "achados": [
+        "buraco_faixa",
+        "sem_fallback",
+        "fora_do_gobr",
+        "sugestao_inadimpl",
+        "sugestao_receita"
+      ],
+      "perguntas": [
+        "alem_da_faixa:dias_sem_compra"
+      ],
+      "erro": null,
+      "gobr": "version 1.0\n\ntime \"televendas\":\n    vendedores todostelevendas ativados\n\nparametros \"Clientes ativos\":\n    do time(\"televendas\")\n    quando recencia de positivacao em 30 dias\n    frequencia de 14 dias\n\nparametros \"Clientes esfriando\":\n    do time(\"televendas\")\n    quando fora da recencia de positivacao entre 45 dias e 90 dias\n    frequencia de 7 dias\n\nparametros \"Prospects\":\n    do time(\"televendas\")\n    quando prospect\n    frequencia de 10 dias\n",
+      "blocos_gerados": 3,
+      "achados_ok": 1.0,
+      "achados_faltando": [],
+      "achados_indevidos": []
+    }
+  ]
+}

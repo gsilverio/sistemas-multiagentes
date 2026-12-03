@@ -51,7 +51,8 @@ src/
 │   ├── percepcao_prompt.py
 │   ├── gerador_prompt.py
 │   ├── orquestrador_prompt.py
-│   └── explicador_prompt.py
+│   ├── explicador_prompt.py
+│   └── descricao_cliente_prompt.py
 ├── rag/                   RECUPERAÇÃO HÍBRIDA (BM25 + embeddings, RRF)
 │   ├── busca_hibrida.py   BM25, embeddings, fusão RRF, índice persistido
 │   ├── manual.py          PDF do manual → um documento por seção numerada
@@ -65,7 +66,8 @@ src/
 │   ├── construir_indices.py      manual + acervo → outputs/rag/{manual,exemplos}
 │   ├── avaliar_recuperacao.py    consultas de referência → acerto@k e MRR
 │   ├── gerar_descricoes_cliente.py  acervo → descrições no estilo das tabelas (Colab)
-│   └── avaliar_agente.py         teste final: agente inteiro × GOBR esperado
+│   ├── avaliar_agente.py         teste final: agente inteiro × GOBR esperado
+│   └── provas_apresentacao.py    testes da apresentação: conversa, foco, redações, casos
 └── llm_config.py          cria o ChatOllama (modelo, URL, contexto)
 
 data/
@@ -76,7 +78,9 @@ data/
 └── avaliacao/     linha de base das explicações + consultas de avaliação do RAG
 tests/             testes unitários (rodam sem LLM e sem GPU)
 outputs/rag/       índices de recuperação gerados (versionados)
-notebooks/gobr_colab.ipynb  execução das partes pesadas no Colab
+notebooks/gobr_colab.ipynb        execução das partes pesadas no Colab (lotes, treino, avaliações)
+notebooks/gobr_apresentacao.ipynb sobe a aplicação final no Colab (chat com link público)
+docs/resultados/   resultados brutos das avaliações (fine-tuning, teste final, apresentação)
 ```
 
 ## O que roda onde
@@ -434,6 +438,12 @@ Scripts de lote, todos `python -m src.pipelines.<nome>`:
   `data/avaliacao/recuperacao.json` (30 do manual, 18 de exemplos, parte
   delas tirada das descrições reais em `data/exemplos/*.pdf`) e compara
   BM25, denso e híbrido (acerto@1, acerto@k, MRR).
+- `provas_apresentacao`: roda o agente em quatro grupos de teste e monta as
+  tabelas em Markdown (etapa 5b do `gobr_apresentacao.ipynb`). Os grupos são:
+  duas mensagens na mesma conversa; mensagens fora do assunto, que não podem
+  gerar GOBR; a mesma regra de 3 clientes escrita de 3 jeitos; e os casos do
+  teste final. Grava cada caso assim que termina, para retomar. O resultado
+  está em `docs/resultados/provas_apresentacao.md`.
 
 ## Fluxo de dados atual
 

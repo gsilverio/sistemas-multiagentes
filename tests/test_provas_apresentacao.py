@@ -90,6 +90,14 @@ class ProvasTests(unittest.TestCase):
         self.assertEqual("caso-maxlub", resultados[0]["id"])
         self.assertIn("**Acerto médio: 50% em 11 casos**", provas.relatorio(resultados))
 
+    def test_caso_sem_gabarito_nao_entra_na_media(self):
+        resultados = [{"id": "caso-a", "grupo": "casos", "descricao": "a", "acerto": 1.0, "segundos": 1},
+                      {"id": "caso-b", "grupo": "casos", "descricao": "b", "blocos_gerados": 3, "segundos": 1}]
+        texto = provas.relatorio(resultados)
+        self.assertIn("**Acerto médio: 100% em 1 casos** (1 com 100%); 1 sem GOBR de referência", texto)
+        self.assertIn("| b | - |", texto)
+        self.assertNotIn("Onde errou", texto)
+
 
 if __name__ == "__main__":
     unittest.main()

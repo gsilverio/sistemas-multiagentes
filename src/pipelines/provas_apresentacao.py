@@ -204,7 +204,8 @@ def relatorio(resultados: list[dict[str, Any]]) -> str:
         rs = [r for r in resultados if r["grupo"] == grupo]
         if not rs:
             continue
-        media = sum(float(r.get("acerto") or 0) for r in rs) / len(rs)
+        medidos = [r for r in rs if r.get("acerto") is not None or r.get("erro")]   # sem gabarito não entra
+        media = sum(float(r.get("acerto") or 0) for r in medidos) / max(1, len(medidos))
         partes.append(f"### {titulos[grupo]}\n")
         if grupo == "foco":
             partes.append("| Mensagem | Gerou GOBR? | Início da resposta |\n|---|---|---|")
@@ -215,12 +216,17 @@ def relatorio(resultados: list[dict[str, Any]]) -> str:
             continue
         partes.append("| Caso | Acerto | GOBR válido | Blocos (gerados/esperados) | Corrigidos sem LLM | Tempo |\n"
                       "|---|---|---|---|---|---|")
-        partes += [f"| {r['descricao']} | {_pct(r.get('acerto', 0))} | {'sim' if r.get('valido') else 'NÃO'} | "
+        partes += [f"| {r['descricao']} | {_pct(r.get('acerto', 0 if r.get('erro') else None))} | "
+                   f"{'sim' if r.get('valido') else 'NÃO'} | "
                    f"{r.get('blocos_gerados', '-')}/{r.get('blocos_esperados', '-')} | "
                    f"{len(r.get('reparados_sem_llm') or [])} | {r.get('segundos', 0):.0f}s |" for r in rs]
-        partes.append(f"\n**Acerto médio: {media:.0%} em {len(rs)} casos**"
-                      f" ({sum(1 for r in rs if float(r.get('acerto') or 0) == 1)} com 100%)\n")
-    erros = [r for r in resultados if r["grupo"] != "foco" and float(r.get("acerto") or 0) < 1]
+        sem_gabarito = len(rs) - len(medidos)
+        partes.append(f"\n**Acerto médio: {media:.0%} em {len(medidos)} casos**"
+                      f" ({sum(1 for r in medidos if float(r.get('acerto') or 0) == 1)} com 100%)"
+                      + (f"; {sem_gabarito} sem GOBR de referência (mede só os achados do Analista)" if sem_gabarito else "")
+                      + "\n")
+    erros = [r for r in resultados
+             if r["grupo"] != "foco" and (r.get("erro") or (r.get("acerto") is not None and float(r["acerto"]) < 1))]
     if erros:
         partes.append("### Onde errou\n")
         for r in erros:

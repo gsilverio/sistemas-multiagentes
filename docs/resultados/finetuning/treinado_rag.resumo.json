@@ -1,0 +1,22 @@
+{
+  "real": {
+    "n": 17,
+    "valido": 1.0,
+    "vocabulario_ok": 1.0,
+    "ast_igual": 0.471,
+    "exato": 0.471,
+    "f1_linhas": 0.865,
+    "numeros_ok": 0.647,
+    "segundos_medio": 7.34
+  },
+  "teste": {
+    "n": 79,
+    "valido": 0.987,
+    "vocabulario_ok": 1.0,
+    "ast_igual": 0.797,
+    "exato": 0.797,
+    "f1_linhas": 0.924,
+    "numeros_ok": 1.0,
+    "segundos_medio": 9.86
+  }
+}
